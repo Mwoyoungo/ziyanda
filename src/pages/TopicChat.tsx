@@ -39,6 +39,17 @@ const TopicChat = () => {
     initializeConversation();
   }, [topicId, topicName, selectedLanguage, navigate]);
 
+  // Refresh conversation state when performance updates
+  const refreshConversationState = () => {
+    if (topicId) {
+      const conversationKey = `${selectedLanguage}_${topicId}`;
+      const latest = ConversationStateService.loadConversation(conversationKey);
+      if (latest) {
+        setConversationState(latest);
+      }
+    }
+  };
+
   const initializeConversation = async () => {
     setIsLoading(true);
     
@@ -136,17 +147,23 @@ const TopicChat = () => {
   const handleUpdateConversation = (messages: any[], questionsAsked: number, questionsCompleted: number) => {
     if (!conversationState || !topicId) return;
     
+    // Get the latest performance data from localStorage to ensure it's up to date
+    const conversationKey = `${selectedLanguage}_${topicId}`;
+    const latestConversation = ConversationStateService.loadConversation(conversationKey);
+    
     const updated = {
       ...conversationState,
       messages,
       questionsAsked,
       questionsCompleted,
       language: selectedLanguage,
-      lastUpdated: new Date()
+      lastUpdated: new Date(),
+      // Include the latest performance data
+      performance: latestConversation?.performance || conversationState.performance
     };
     
     setConversationState(updated);
-    ConversationStateService.saveConversation(`${selectedLanguage}_${topicId}`, updated);
+    ConversationStateService.saveConversation(conversationKey, updated);
   };
 
   const handleResetConversation = () => {
@@ -246,6 +263,7 @@ const TopicChat = () => {
             language={selectedLanguage}
             initialMessages={conversationState.messages}
             onUpdateConversation={handleUpdateConversation}
+            onPerformanceUpdate={refreshConversationState}
             isInitialized={isInitialized}
           />
         </div>

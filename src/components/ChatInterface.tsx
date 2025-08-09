@@ -31,6 +31,7 @@ interface ChatInterfaceProps {
   language?: 'python' | 'javascript';
   initialMessages?: Message[];
   onUpdateConversation?: (messages: Message[], questionsAsked: number, questionsCompleted: number) => void;
+  onPerformanceUpdate?: () => void;
   isInitialized?: boolean;
 }
 
@@ -45,6 +46,7 @@ const ChatInterface = forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({
   language = 'python',
   initialMessages = [],
   onUpdateConversation,
+  onPerformanceUpdate,
   isInitialized = true
 }, ref) => {
   const [messages, setMessages] = useState<Message[]>(initialMessages);
@@ -152,6 +154,10 @@ const ChatInterface = forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({
       // Track performance when we get feedback on an answer
       if (jsonData?.userAnswerCorrect !== undefined) {
         ConversationStateService.updatePerformance(conversationKey, jsonData.userAnswerCorrect);
+        // Notify parent that performance was updated
+        if (onPerformanceUpdate) {
+          onPerformanceUpdate();
+        }
       }
       
       updateConversationState(finalMessages, newQuestionsAsked, newQuestionsCompleted);
@@ -232,6 +238,10 @@ const ChatInterface = forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({
       // Track performance when we get feedback on code submission
       if (jsonData?.userAnswerCorrect !== undefined) {
         ConversationStateService.updatePerformance(conversationKey, jsonData.userAnswerCorrect);
+        // Notify parent that performance was updated
+        if (onPerformanceUpdate) {
+          onPerformanceUpdate();
+        }
       }
       
       updateConversationState(finalMessages, questionsAsked, newQuestionsCompleted);
